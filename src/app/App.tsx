@@ -6,9 +6,10 @@ import { v4 as uuidv4 } from "uuid";
 import Image from "next/image";
 
 // UI components
-import Transcript from "./components/Transcript";
-import Events from "./components/Events";
-import BottomToolbar from "./components/BottomToolbar";
+import ModernTranscript from "./components/ModernTranscript";
+import VoiceCenter from "./components/VoiceCenter";
+import ServicesSidePanel from "./components/ServicesSidePanel";
+import FloatingControls from "./components/FloatingControls";
 
 // Types
 import { SessionStatus } from "@/app/types";
@@ -433,23 +434,24 @@ function App() {
   const agentSetKey = searchParams.get("agentConfig") || "default";
 
   return (
-    <div className="text-base flex flex-col h-screen bg-gray-100 text-gray-800 relative">
-      <div className="p-5 text-lg font-semibold flex justify-between items-center">
+    <div className="text-base flex flex-col h-screen bg-[#f8f9fa] text-[#2c5472] relative">
+      <div className="databiq-header p-5 text-lg font-semibold flex justify-between items-center">
         <div
-          className="flex items-center cursor-pointer"
+          className="flex items-center cursor-pointer hover:opacity-90 transition-opacity"
           onClick={() => window.location.reload()}
         >
           <div>
             <Image
-              src="/openai-logomark.svg"
-              alt="OpenAI Logo"
-              width={20}
-              height={20}
-              className="mr-2"
+              src="/logo-databiq.png"
+              alt="DATABiQ Logo"
+              width={64}
+              height={64}
+              className="mr-4"
             />
           </div>
           <div>
-            Realtime API <span className="text-gray-500">Agents</span>
+            <div className="text-xl font-bold">DATABiQ</div>
+            <div className="text-sm text-blue-100 font-normal">Asistente Virtual de Inteligencia de Negocios</div>
           </div>
         </div>
         <div className="flex items-center">
@@ -515,34 +517,45 @@ function App() {
         </div>
       </div>
 
-      <div className="flex flex-1 gap-2 px-2 overflow-hidden relative">
-        <Transcript
-          userText={userText}
-          setUserText={setUserText}
-          onSendMessage={handleSendTextMessage}
-          downloadRecording={downloadRecording}
-          canSend={
-            sessionStatus === "CONNECTED"
-          }
-        />
+      {/* Main Container */}
+      <div className="flex flex-1 max-w-6xl mx-auto w-full px-6 py-6 gap-6">
+        {/* Voice Center and Conversation */}
+        <div className="flex-1 flex flex-col gap-6">
+          {/* Voice Center */}
+          <VoiceCenter
+            sessionStatus={sessionStatus}
+            onToggleConnection={onToggleConnection}
+            isPTTActive={isPTTActive}
+            setIsPTTActive={setIsPTTActive}
+            isPTTUserSpeaking={isPTTUserSpeaking}
+            handleTalkButtonDown={handleTalkButtonDown}
+            handleTalkButtonUp={handleTalkButtonUp}
+          />
 
-        <Events isExpanded={isEventsPaneExpanded} />
+          {/* Conversation Area */}
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 flex-1 min-h-0">
+            <ModernTranscript
+              userText={userText}
+              setUserText={setUserText}
+              onSendMessage={handleSendTextMessage}
+              downloadRecording={downloadRecording}
+              canSend={sessionStatus === "CONNECTED"}
+            />
+          </div>
+        </div>
+
+        {/* Side Panel - Services and Portfolio */}
+        <div className="w-80">
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 h-full">
+            <ServicesSidePanel />
+          </div>
+        </div>
       </div>
 
-      <BottomToolbar
+      {/* Floating Controls */}
+      <FloatingControls
         sessionStatus={sessionStatus}
-        onToggleConnection={onToggleConnection}
-        isPTTActive={isPTTActive}
-        setIsPTTActive={setIsPTTActive}
-        isPTTUserSpeaking={isPTTUserSpeaking}
-        handleTalkButtonDown={handleTalkButtonDown}
-        handleTalkButtonUp={handleTalkButtonUp}
-        isEventsPaneExpanded={isEventsPaneExpanded}
-        setIsEventsPaneExpanded={setIsEventsPaneExpanded}
-        isAudioPlaybackEnabled={isAudioPlaybackEnabled}
-        setIsAudioPlaybackEnabled={setIsAudioPlaybackEnabled}
-        codec={urlCodec}
-        onCodecChange={handleCodecChange}
+        onStopConversation={disconnectFromRealtime}
       />
     </div>
   );

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DATABiQ Voice Assistant - Mockup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2c5472 0%, #3b6d94 100%);
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(44, 84, 114, 0.15);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #2c5472;
+            font-size: 18px;
+        }
+
+        .brand-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .brand-text p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Container */
+        .main-container {
+            flex: 1;
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 24px;
+            gap: 24px;
+        }
+
+        /* Voice Center */
+        .voice-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .voice-visualizer {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(44, 84, 114, 0.1);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .mic-button {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #2c5472 0%, #4a8bc2 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 48px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(44, 84, 114, 0.3);
+        }
+
+        .mic-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 32px rgba(44, 84, 114, 0.4);
+        }
+
+        .voice-status {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #2c5472;
+            font-weight: 500;
+        }
+
+        .activity-indicators {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(76, 139, 194, 0.1);
+            border-radius: 20px;
+            font-size: 14px;
+            color: #2c5472;
+        }
+
+        /* Conversation Area */
+        .conversation-area {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 16px 20px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #4a8bc2 0%, #5ba3d4 100%);
+            color: white;
+        }
+
+        .message.assistant .message-bubble {
+            background: #f8f9fa;
+            color: #2c5472;
+            border: 1px solid #e9ecef;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .avatar.user {
+            background: #4a8bc2;
+            color: white;
+        }
+
+        .avatar.assistant {
+            background: #2c5472;
+            color: white;
+        }
+
+        /* Side Panel */
+        .side-panel {
+            width: 320px;
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .panel-section {
+            margin-bottom: 24px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c5472;
+            margin-bottom: 12px;
+        }
+
+        .service-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .service-card:hover {
+            border-color: #4a8bc2;
+            box-shadow: 0 4px 12px rgba(74, 139, 194, 0.1);
+        }
+
+        .service-title {
+            font-weight: 600;
+            color: #2c5472;
+            font-size: 14px;
+        }
+
+        .service-price {
+            color: #4a8bc2;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* Floating Controls */
+        .floating-controls {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 16px;
+            background: white;
+            padding: 16px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
+
+        .control-btn {
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 50%;
+            background: #f8f9fa;
+            color: #2c5472;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .control-btn:hover {
+            background: #2c5472;
+            color: white;
+        }
+
+        .control-btn.active {
+            background: #4a8bc2;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-section">
+            <div class="logo">DB</div>
+            <div class="brand-text">
+                <h1>DATABiQ</h1>
+                <p>Asistente Virtual de Inteligencia de Negocios</p>
+            </div>
+        </div>
+        <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>Conectado</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Voice Center -->
+        <div class="voice-center">
+            <div class="voice-visualizer">
+                <button class="mic-button">🎤</button>
+                <div class="voice-status">Escuchando...</div>
+                <div class="activity-indicators">
+                    <div class="indicator">
+                        🌐 Búsqueda web activa
+                    </div>
+                    <div class="indicator">
+                        📂 Portfolio disponible
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conversation -->
+            <div class="conversation-area">
+                <div class="message assistant">
+                    <div class="avatar assistant">DB</div>
+                    <div class="message-bubble">
+                        Hola, soy el Asistente Virtual de DATABiQ, ¿en qué puedo ayudarte hoy?
+                    </div>
+                </div>
+
+                <div class="message user">
+                    <div class="avatar user">TÚ</div>
+                    <div class="message-bubble">
+                        ¿Podrías buscar las últimas tendencias en Machine Learning?
+                    </div>
+                </div>
+
+                <div class="message assistant">
+                    <div class="avatar assistant">DB</div>
+                    <div class="message-bubble">
+                        Por supuesto! Te comparto las últimas tendencias en ML. El mercado sigue creciendo con IA generativa, AutoML y modelos más eficientes para edge computing...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Panel -->
+        <div class="side-panel">
+            <div class="panel-section">
+                <div class="panel-title">Servicios Principales</div>
+                <div class="service-card">
+                    <div class="service-title">Machine Learning</div>
+                    <div class="service-price">$75-125 USD/hora</div>
+                </div>
+                <div class="service-card">
+                    <div class="service-title">IA Generativa</div>
+                    <div class="service-price">$85-150 USD/hora</div>
+                </div>
+                <div class="service-card">
+                    <div class="service-title">Power BI</div>
+                    <div class="service-price">$50-90 USD/hora</div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">Portfolio Destacado</div>
+                <div class="service-card">
+                    <div class="service-title">Machine Learning RRHH</div>
+                    <div class="service-price">Python • 94% precisión</div>
+                </div>
+                <div class="service-card">
+                    <div class="service-title">Robot Trading</div>
+                    <div class="service-price">Automatización financiera</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Controls -->
+    <div class="floating-controls">
+        <button class="control-btn active">🎤</button>
+        <button class="control-btn">⏸️</button>
+        <button class="control-btn">⚙️</button>
+    </div>
+</body>
+</html>

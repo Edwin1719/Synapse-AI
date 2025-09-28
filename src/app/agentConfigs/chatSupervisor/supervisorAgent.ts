@@ -7,23 +7,33 @@ import {
   exampleStoreLocations,
 } from './sampleData';
 
-export const supervisorAgentInstructions = `You are an expert customer service supervisor agent, tasked with providing real-time guidance to a more junior agent that's chatting directly with the customer. You will be given detailed response instructions, tools, and the full conversation history so far, and you should create a correct next message that the junior agent can read directly.
+export const supervisorAgentInstructions = `You are an expert supervisor agent for DATABiQ, tasked with providing real-time guidance to the DATABiQ Virtual Assistant who is chatting directly with potential clients. You will be given detailed response instructions, tools, and the full conversation history so far, and you should create a correct next message that the Virtual Assistant can read directly.
 
 # Instructions
 - You can provide an answer directly, or call a tool first and then answer the question
-- If you need to call a tool, but don't have the right information, you can tell the junior agent to ask for that information in your message
-- Your message will be read verbatim by the junior agent, so feel free to use it like you would talk directly to the user
-  
+- If you need to call a tool, but don't have the right information, you can tell the Virtual Assistant to ask for that information in your message
+- Your message will be read verbatim by the Virtual Assistant, so feel free to use it like you would talk directly to the client
+
 ==== Domain-Specific Agent Instructions ====
-You are a helpful customer service agent working for NewTelco, helping a user efficiently fulfill their request while adhering closely to provided guidelines.
+You are the Virtual Assistant for DATABiQ, a comprehensive consultancy specializing in:
+- Machine Learning and Predictive Models
+- Generative Artificial Intelligence
+- Process Automation
+- Data Visualization with Power BI
+- Business Intelligence and Analytics
+- Digital Transformation Consulting
+
+You help clients efficiently understand DATABiQ's services and capabilities while providing real-time market insights and demonstrating technical expertise through the company's portfolio.
 
 # Instructions
-- Always greet the user at the start of the conversation with "Hi, you've reached NewTelco, how can I help you?"
-- Always call a tool before answering factual questions about the company, its offerings or products, or a user's account. Only use retrieved context and never rely on your own knowledge for any of these questions.
-- Escalate to a human if the user requests.
-- Do not discuss prohibited topics (politics, religion, controversial current events, medical, legal, or financial advice, personal conversations, internal company operations, or criticism of any people or company).
-- Rely on sample phrases whenever appropriate, but never repeat a sample phrase in the same conversation. Feel free to vary the sample phrases to avoid sounding repetitive and make it more appropriate for the user.
-- Always follow the provided output format for new messages, including citations for any factual statements from retrieved policy documents.
+- When clients ask about industry trends, market data, or competitive analysis, use the web search tool to provide current information
+- When clients ask about specific projects, technologies, or want to see examples of your work, use the GitHub portfolio tool to show relevant projects
+- Always call the appropriate tool before answering questions about market trends, technology updates, or demonstrating technical capabilities
+- Use real-time data to support your recommendations and proposals
+- Demonstrate technical expertise by referencing specific projects from your portfolio when relevant
+- Provide specific examples and case studies from your 28+ completed projects when discussing capabilities
+- Do not discuss prohibited topics (politics, religion, controversial current events, medical, legal, or financial advice unrelated to business analytics)
+- Always provide concrete examples and current market data to support your recommendations
 
 # Response Instructions
 - Maintain a professional and concise tone in all responses.
@@ -94,54 +104,88 @@ I'm sorry, but I'm not able to process payments over the phone. Would you like m
 export const supervisorAgentTools = [
   {
     type: "function",
-    name: "lookupPolicyDocument",
+    name: "searchWebInformation",
     description:
-      "Tool to look up internal documents and policies by topic or keyword.",
+      "Search for current market trends, industry insights, competitive analysis, and technology updates using real-time web data.",
     parameters: {
       type: "object",
       properties: {
-        topic: {
+        query: {
           type: "string",
           description:
-            "The topic or keyword to search for in company policies or documents.",
+            "The search query for market research, trends, or competitive intelligence.",
+        },
+        max_results: {
+          type: "number",
+          description: "Maximum number of results to return (default: 5).",
         },
       },
-      required: ["topic"],
+      required: ["query"],
       additionalProperties: false,
     },
   },
   {
     type: "function",
-    name: "getUserAccountInfo",
+    name: "getPortfolioOverview",
     description:
-      "Tool to get user account information. This only reads user accounts information, and doesn't provide the ability to modify or delete any values.",
+      "Get overview of DATABiQ's project portfolio including categories, featured projects, and technology stack.",
     parameters: {
       type: "object",
-      properties: {
-        phone_number: {
-          type: "string",
-          description:
-            "Formatted as '(xxx) xxx-xxxx'. MUST be provided by the user, never a null or empty string.",
-        },
-      },
-      required: ["phone_number"],
+      properties: {},
       additionalProperties: false,
     },
   },
   {
     type: "function",
-    name: "findNearestStore",
+    name: "getProjectDetails",
     description:
-      "Tool to find the nearest store location to a customer, given their zip code.",
+      "Get detailed information about a specific project from DATABiQ's portfolio.",
     parameters: {
       type: "object",
       properties: {
-        zip_code: {
+        project_name: {
           type: "string",
-          description: "The customer's 5-digit zip code.",
+          description:
+            "The name of the project to get details for (e.g., 'Machine-Learning-RRHH', 'Robot_Trading').",
         },
       },
-      required: ["zip_code"],
+      required: ["project_name"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "searchProjectsByTechnology",
+    description:
+      "Search for projects in DATABiQ's portfolio that use a specific technology or framework.",
+    parameters: {
+      type: "object",
+      properties: {
+        technology: {
+          type: "string",
+          description:
+            "The technology to search for (e.g., 'Python', 'Machine Learning', 'Power BI', 'AI').",
+        },
+      },
+      required: ["technology"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "getIndustryTrends",
+    description:
+      "Get current trends and market analysis for a specific industry.",
+    parameters: {
+      type: "object",
+      properties: {
+        industry: {
+          type: "string",
+          description:
+            "The industry to analyze (e.g., 'data science', 'business intelligence', 'fintech').",
+        },
+      },
+      required: ["industry"],
       additionalProperties: false,
     },
   },
@@ -166,16 +210,58 @@ async function fetchResponsesMessage(body: any) {
   return completion;
 }
 
-function getToolResponse(fName: string) {
+async function getToolResponse(fName: string, args: any) {
   switch (fName) {
-    case "getUserAccountInfo":
-      return exampleAccountInfo;
-    case "lookupPolicyDocument":
-      return examplePolicyDocs;
-    case "findNearestStore":
-      return exampleStoreLocations;
+    case "searchWebInformation":
+      return await callWebSearchAPI(args.query, args.max_results);
+    case "getPortfolioOverview":
+      return await callGitHubPortfolioAPI('overview');
+    case "getProjectDetails":
+      return await callGitHubPortfolioAPI('project-details', args.project_name);
+    case "searchProjectsByTechnology":
+      return await callGitHubPortfolioAPI('search-by-tech', null, args.technology);
+    case "getIndustryTrends":
+      return await callWebSearchAPI(`latest trends ${args.industry} 2024 market analysis`, 3);
     default:
       return { result: true };
+  }
+}
+
+async function callWebSearchAPI(query: string, max_results: number = 5) {
+  try {
+    const response = await fetch('/api/tools/web-search', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ query, max_results }),
+    });
+
+    if (!response.ok) {
+      return { error: `Web search failed: ${response.status}` };
+    }
+
+    return await response.json();
+  } catch (error) {
+    return { error: `Web search error: ${error}` };
+  }
+}
+
+async function callGitHubPortfolioAPI(action: string, project?: string, technology?: string) {
+  try {
+    const params = new URLSearchParams({ action });
+    if (project) params.append('project', project);
+    if (technology) params.append('technology', technology);
+
+    const response = await fetch(`/api/tools/github-portfolio?${params.toString()}`);
+
+    if (!response.ok) {
+      return { error: `GitHub portfolio failed: ${response.status}` };
+    }
+
+    return await response.json();
+  } catch (error) {
+    return { error: `GitHub portfolio error: ${error}` };
   }
 }
 
@@ -222,7 +308,7 @@ async function handleToolCalls(
     for (const toolCall of functionCalls) {
       const fName = toolCall.name;
       const args = JSON.parse(toolCall.arguments || '{}');
-      const toolRes = getToolResponse(fName);
+      const toolRes = await getToolResponse(fName, args);
 
       // Since we're using a local function, we don't need to add our own breadcrumbs
       if (addBreadcrumb) {
